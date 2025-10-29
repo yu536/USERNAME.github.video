@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Видео Плеер</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #f6f8fa;
+      color: #222;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      height: 100vh;
+    }
+
+    h1 {
+      color: #1565c0;
+      margin: 10px 0;
+    }
+
+    .video-selector {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .video-btn {
+      background-color: #1976d2;
+      color: white;
+      border: none;
+      padding: 8px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .video-btn:hover {
+      background-color: #0d47a1;
+    }
+
+    video {
+      width: 95%;
+      max-width: 800px;
+      border-radius: 12px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+      background: black;
+    }
+
+    .controls {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      margin: 8px;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .controls button, .controls select {
+      background-color: #1976d2;
+      color: white;
+      border: none;
+      padding: 8px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .controls button:hover {
+      background-color: #0d47a1;
+    }
+  </style>
+</head>
+<body>
+  <h1>🎬 Видео Плеер (Offline Ready)</h1>
+
+  <div class="video-selector" id="videoList"></div>
+
+  <video id="videoPlayer" controls playsinline></video>
+
+  <div class="controls">
+    <button id="back10">⏪ -10s</button>
+    <button id="playPause">⏯️ Play/Pause</button>
+    <button id="forward10">+10s ⏩</button>
+    <select id="speed">
+      <option value="0.5">0.5x</option>
+      <option value="1" selected>1x</option>
+      <option value="1.5">1.5x</option>
+      <option value="2">2x</option>
+    </select>
+    <button id="fullscreen">⛶ Fullscreen</button>
+  </div>
+
+  <script>
+    const videoPlayer = document.getElementById("videoPlayer");
+    const videoList = document.getElementById("videoList");
+    const speedSelect = document.getElementById("speed");
+
+    // создаём кнопки для всех 13 видео
+    for (let i = 1; i <= 13; i++) {
+      const btn = document.createElement("button");
+      btn.textContent = `Видео ${i}`;
+      btn.className = "video-btn";
+      btn.onclick = () => {
+        videoPlayer.src = `videos/video-${i}.mp4`;
+        videoPlayer.play();
+      };
+      videoList.appendChild(btn);
+    }
+
+    // кнопки управления
+    document.getElementById("back10").onclick = () => videoPlayer.currentTime -= 10;
+    document.getElementById("forward10").onclick = () => videoPlayer.currentTime += 10;
+    document.getElementById("playPause").onclick = () => {
+      if (videoPlayer.paused) videoPlayer.play(); else videoPlayer.pause();
+    };
+    speedSelect.onchange = () => videoPlayer.playbackRate = speedSelect.value;
+
+    // fullscreen (всё работает и на телефоне)
+    document.getElementById("fullscreen").onclick = () => {
+      if (videoPlayer.requestFullscreen) videoPlayer.requestFullscreen();
+      else if (videoPlayer.webkitRequestFullscreen) videoPlayer.webkitRequestFullscreen(); // iOS
+      else if (videoPlayer.msRequestFullscreen) videoPlayer.msRequestFullscreen();
+    };
+
+    // офлайн Service Worker
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('sw.js');
+    }
+  </script>
+</body>
+</html>
